@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Historial de Lavadas</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+</head>
+<body class="bg-light">
+
+<body class="bg-light">
+    {% if session.logged_in %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <!-- Botón hamburguesa -->
+    <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Logo o ícono de casa -->
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+      <img src="static/img/logoLS1.png" alt="Logo" width="50" height="50" class="me-2">
+      Luxury Spa
+    </a>
+
+    <!-- Menú colapsable -->
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('ingreso') }}">Ingreso</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('proceso_lavado') }}">Proceso de lavado</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('historial') }}">Historial de lavadas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('usuarios') }}">Usuarios</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Botón cerrar sesión (fijo a la derecha) -->
+    <form action="{{ url_for('logout') }}" method="GET" class="d-flex">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Cerrar sesión</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+
+<h1 class="text-center text-primary mb-4">Historial de Lavadas</h1>
+ <!-- formulario de búsqueda -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <!-- Teléfono -->
+            <div class="col-md-3">
+                <label for="telefono" class="form-label">Teléfono:</label>
+                <input type="text" name="telefono" id="telefono" class="form-control"
+                       placeholder="Ej: 3123456789" value="{{ request.args.get('telefono', '') }}">
+            </div>
+
+            <!-- Filtro por rango -->
+            <div class="col-md-3">
+                <label for="filtro_fecha" class="form-label">Filtrar por:</label>
+                <select name="filtro_fecha" id="filtro_fecha" class="form-select">
+                    <option value="">-- Seleccionar --</option>
+                    <option value="dia" {% if request.args.get('filtro_fecha') == 'dia' %}selected{% endif %}>Hoy</option>
+                    <option value="semana" {% if request.args.get('filtro_fecha') == 'semana' %}selected{% endif %}>Esta semana</option>
+                    <option value="mes" {% if request.args.get('filtro_fecha') == 'mes' %}selected{% endif %}>Este mes</option>
+                </select>
+            </div>
+
+            <!-- Fecha específica -->
+            <div class="col-md-3">
+                <label for="fecha_especifica" class="form-label">Fecha específica:</label>
+                <input type="date" name="fecha_especifica" id="fecha_especifica" class="form-control"
+                       value="{{ request.args.get('fecha_especifica', '') }}">
+            </div>
+
+            <!-- Botones -->
+            <div class="col-md-3 d-grid">
+                <button type="submit" class="btn btn-primary">Buscar</button>
+                <a href="{{ url_for('historial') }}" class="btn btn-secondary mt-2">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+       
+    </div>
+</div>
+
+
+
+
+<div class="container">
+    
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle table-bordered">
+            <thead class="table-primary text-center">
+                <tr>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Cliente</th>
+                    <th>Teléfono</th>
+                    <th>Tipo de Lavada</th>
+                    <th>Ingreso</th>
+                    <th>Inicio Lavado</th>
+                    <th>Fin Lavado</th>
+                    <th>Tiempo de Lavado</th>
+                    <th>Duración Total</th>
+                    <th>Notificar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for moto in historial %}
+                <tr>
+                    <td>{{ moto.placa }}</td>
+                    <td>{{ moto.marca }}</td>
+                    <td>{{ moto.nombre_cliente }}</td>
+                    <td>{{ moto.telefono_cliente }}</td>
+                    <td>{{ moto.tipo_lavada }}</td>
+                    <td class="ingreso">{{ moto.fecha_ingreso }}</td>
+                    <td class="inicio">{{ moto.fecha_inicio }}</td>
+                    <td class="fin">{{ moto.fecha_fin if moto.fecha_fin else '-' }}</td>
+                    <td class="tiempo-lavado">-</td>
+                    <td class="duracion-total">-</td>
+                    <td>
+                        <a href="https://wa.me/57{{ moto.telefono_cliente }}?text=Hola%20{{ moto.nombre_cliente }},%20tu%20moto%20con%20placa%20{{ moto.placa }}%20está%20lista%20para%20ser%20recogida.%20Gracias%20por%20utilizar%20nuestro%20servicio!" class="btn btn-success btn-sm" target="_blank">
+                            📱 Notificar
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="11" class="text-center">No hay motos lavadas aún.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <!-- Paginación -->
+<div class="d-flex justify-content-center mt-4">
+    <nav>
+        <ul class="pagination">
+            {% if page > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('historial', page=page-1, telefono=telefono, filtro_fecha=filtro_fecha, fecha_especifica=fecha_especifica) }}">Anterior</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Anterior</span>
+            </li>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('historial', page=p, telefono=telefono, filtro_fecha=filtro_fecha, fecha_especifica=fecha_especifica) }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('historial', page=page+1, telefono=telefono, filtro_fecha=filtro_fecha, fecha_especifica=fecha_especifica) }}">Siguiente</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Siguiente</span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+
+    </div>
+</div>
+
+<!-- JS para calcular tiempos -->
+<script>
+    function calcularTiempos() {
+        const filas = document.querySelectorAll("tbody tr");
+
+        filas.forEach(fila => {
+            const ingresoText = fila.querySelector(".ingreso")?.textContent;
+            const inicioText = fila.querySelector(".inicio")?.textContent;
+            const finText = fila.querySelector(".fin")?.textContent;
+
+            const celdaDuracionTotal = fila.querySelector(".duracion-total");
+            const celdaTiempoLavado = fila.querySelector(".tiempo-lavado");
+
+            const ingreso = new Date(ingresoText);
+            const inicio = new Date(inicioText);
+            const fin = new Date(finText);
+
+            // Duración total (ingreso -> fin)
+            if (!isNaN(ingreso) && !isNaN(fin)) {
+                const totalMs = fin - ingreso;
+                const minutosTotal = Math.round(totalMs / 60000);
+                celdaDuracionTotal.textContent = minutosTotal + " min";
+            }
+
+            // Tiempo de lavado (inicio -> fin)
+            if (!isNaN(inicio) && !isNaN(fin)) {
+                const lavadoMs = fin - inicio;
+                const minutosLavado = Math.round(lavadoMs / 60000);
+                celdaTiempoLavado.textContent = minutosLavado + " min";
+            }
+        });
+    }
+
+    
+
+
+    window.onload = calcularTiempos;
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

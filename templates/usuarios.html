@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios - Luxury Spa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light pt-0 pb-5">
+
+    {% if session.logged_in %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <!-- Botón hamburguesa -->
+    <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Logo o ícono de casa -->
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+      <img src="static/img/logoLS1.png" alt="Logo" width="50" height="50" class="me-2">
+      Luxury Spa
+    </a>
+
+    <!-- Menú colapsable -->
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('ingreso') }}">Ingreso</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('proceso_lavado') }}">Proceso de lavado</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('historial') }}">Historial de lavadas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('usuarios') }}">Usuarios</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Botón cerrar sesión (fijo a la derecha) -->
+    <form action="{{ url_for('logout') }}" method="GET" class="d-flex">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Cerrar sesión</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+
+
+    <div class="container">
+        <div class="text-center mb-4">
+            <h1 class="display-5">Gestión de Usuarios</h1>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-danger" role="alert">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="card mb-4 shadow">
+            <div class="card-body">
+                <h5 class="card-title">Registrar Usuario</h5>
+                <form method="POST" class="row g-3">
+                    <div class="col-md-6">
+                        <input type="text" name="nombre" class="form-control" placeholder="Nombre" required>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" name="telefono" class="form-control" placeholder="Teléfono" required>
+                    </div>
+                    <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary">Registrar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        
+
+        <div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="telefono" class="form-label">Buscar por número de teléfono:</label>
+                <input type="text" class="form-control" name="telefono" id="telefono"
+                       placeholder="Ej: 3123456789" value="{{ request.args.get('telefono', '') }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Buscar</button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('usuarios') }}" class="btn btn-secondary w-100">Limpiar</a>
+            </div>
+        </form>
+    </div>
+</div>
+        <h2 class="mb-3 text-center">Lista de Usuarios</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <ul class="flashes">
+        {% for category, message in messages %}
+            <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+{% endwith %}
+
+
+        <div class="table-responsive shadow">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Total Lavadas</th>
+                        <th>Lavadas Gratis</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    {% for u in usuarios %}
+                    <tr>
+                        <td>{{ u.nombre }}</td>
+                        <td>{{ u.telefono }}</td>
+                        <td>{{ u.total_lavadas }}</td>
+                        <td>{{ u.lavadas_gratis }}</td>
+                        <td>
+                            {% if u.total_lavadas >= 10 %}
+                            <form action="{{ url_for('redimir_lavada', usuario_id=u.id) }}" method="POST">
+                              <button type="submit" class="btn btn-success btn-sm">Redimir Lavada Gratis</button>
+                            </form>
+                            {% else %}
+                              <span class="text-muted">No disponible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% if total_paginas > 1 %}
+<nav aria-label="Paginación de usuarios">
+  <ul class="pagination justify-content-center mt-4">
+    {% if pagina_actual > 1 %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('usuarios', pagina=pagina_actual-1, telefono=request.args.get('telefono', '')) }}">Anterior</a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">Anterior</span>
+      </li>
+    {% endif %}
+
+    {% for pagina in range(1, total_paginas + 1) %}
+      <li class="page-item {% if pagina == pagina_actual %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('usuarios', pagina=pagina, telefono=request.args.get('telefono', '')) }}">{{ pagina }}</a>
+      </li>
+    {% endfor %}
+
+    {% if pagina_actual < total_paginas %}
+      <li class="page-item">
+        <a class="page-link" href="{{ url_for('usuarios', pagina=pagina_actual+1, telefono=request.args.get('telefono', '')) }}">Siguiente</a>
+      </li>
+    {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">Siguiente</span>
+      </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

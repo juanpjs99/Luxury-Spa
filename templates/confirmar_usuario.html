@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirmar Usuario</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    {% if session.logged_in %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <!-- Botón hamburguesa -->
+    <button class="navbar-toggler me-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMenu"
+      aria-controls="navbarMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Logo o ícono de casa -->
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+      <img src="static/img/logoLS1.png" alt="Logo" width="50" height="50" class="me-2">
+      Luxury Spa
+    </a>
+
+    <!-- Menú colapsable -->
+    <div class="collapse navbar-collapse" id="navbarMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('ingreso') }}">Ingreso</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('proceso_lavado') }}">Proceso de lavado</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('historial') }}">Historial de lavadas</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('usuarios') }}">Usuarios</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Botón cerrar sesión (fijo a la derecha) -->
+    <form action="{{ url_for('logout') }}" method="GET" class="d-flex">
+      <button class="btn btn-outline-danger btn-sm" type="submit">Cerrar sesión</button>
+    </form>
+  </div>
+</nav>
+{% endif %}
+
+
+
+    <div class="container mt-5">
+        <div class="card shadow mx-auto" style="max-width: 500px;">
+            <div class="card-body">
+                <h3 class="card-title text-center mb-4">Confirmar Nuevo Usuario</h3>
+                <p class="text-center">¿Desea agregar el siguiente usuario?</p>
+                
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item"><strong>Nombre:</strong> {{ nombre_cliente }}</li>
+                    <li class="list-group-item"><strong>Teléfono:</strong> {{ telefono_cliente }}</li>
+                </ul>
+
+                <form method="POST" action="{{ url_for('agregar_usuario') }}">
+                    <input type="hidden" name="nombre" value="{{ nombre_cliente }}">
+                    <input type="hidden" name="telefono" value="{{ telefono_cliente }}">
+                    <input type="hidden" name="placa" value="{{ placa }}">
+                    <input type="hidden" name="marca" value="{{ marca }}">
+                    <input type="hidden" name="modelo" value="{{ modelo }}">
+                    <input type="hidden" name="tipo_lavada_id" value="{{ tipo_lavada_id }}">
+                    <button type="submit" class="btn btn-success w-100 mb-2">Sí, agregar usuario</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('ingreso') }}">
+                    <button type="submit" class="btn btn-secondary w-100">No, volver</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
